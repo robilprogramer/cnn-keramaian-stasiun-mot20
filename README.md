@@ -1,16 +1,26 @@
-# Klasifikasi tingkat keramaian di area stasiun dengan CNN
+# Klasifikasi keramaian stasiun dengan CNN
 
-**Usulan Tugas 3 · Computer Vision · Kelompok 4 orang**<br>
-Batas pengumpulan di LMS **Sabtu, 26 Desember 2026 pukul 00.00**. Target internal Jumat, 25 Desember sore.
+**Computer Vision · Tugas 3 · 4 anggota**<br>
+Batas pengumpulan Sabtu, 26 Desember 2026 pukul 00.00. Target kelompok Jumat sore.
 
-> **Pertanyaan kajian**<br>
-> Seberapa baik CNN yang dirancang kelompok bisa membedakan kondisi *lengang*, *sedang*, dan *padat* dari satu gambar stasiun? Apakah penambahan satu blok konvolusi membantu mengenali kondisi padat?
+[Proposal satu halaman (PDF)](Proposal-CNN-Stasiun.pdf) · [Label 3.211 frame](label_usulan.csv) · [Panduan CPU dan GPU](PANDUAN.md)
 
-**Bahan diskusi** · [Lihat 3.211 label usulan](label_usulan.csv) · [Lihat sumber video MOT20](https://motchallenge.net/data/MOT20/) · [Keputusan kelompok](#keputusan-kelompok)
+## Satu kamera, tiga tingkat keramaian
+
+| Lengang · 33 orang | Sedang · 54 orang | Padat · 101 orang |
+|:---:|:---:|:---:|
+| [![Lengang, jalur tengah masih terbuka](contoh/lengang.jpg)](contoh/lengang.jpg) | [![Sedang, pejalan kaki mulai mengisi bagian tengah](contoh/sedang.jpg)](contoh/sedang.jpg) | [![Padat, kelompok besar memenuhi jalur tengah](contoh/padat.jpg)](contoh/padat.jpg) |
+| Frame 2.767 · ≤ 48 orang | Frame 867 · 49–58 orang | Frame 1.927 · ≥ 59 orang |
+
+Klik gambar untuk memperbesar. Ketiganya diambil langsung dari video **MOT20-02**. Coba lihat ruang kosong di lantai bagian tengah. Apa yang berubah dari kiri ke kanan? Jumlah orang di atas berasal dari anotasi MOT20. Saat memprediksi, CNN hanya menerima piksel gambar.
+
+> **Pertanyaan penelitian**<br>
+> Apakah menambah blok konvolusi ketiga membantu CNN mengenali kondisi padat dari satu foto?
+
+**Penjelasan singkat untuk presentasi**<br>
+“Kami memakai dua rekaman stasiun. Setiap gambar mendapat satu label berdasarkan jumlah orang yang berjalan dan menunggu. CNN belajar mengenali pola keramaian dari gambar. Kami membandingkan dua rancangan, memilihnya lewat validasi, lalu menguji model terpilih pada rekaman lain. Kesalahan yang terutama kami perhatikan adalah gambar padat yang terlihat lengang bagi model.”
 
 ## Ide dan tujuan
-
-Bayangkan petugas membuka satu gambar dari kamera di aula stasiun. Aplikasi menampilkan satu dari tiga tingkat keramaian beserta skor tiap kelas. Contohnya, frame 1.927 dari MOT20-02 memuat 101 orang menurut anotasi. Label acuannya **padat**. Saat diuji, CNN hanya menerima gambar dan harus menentukan kelasnya sendiri.
 
 Proyek [Data Science KRL Jabodetabek](https://github.com/robilprogramer/krl-jabodetabek-kepadatan) memperkirakan volume penumpang bulanan. Studi Computer Vision ini melengkapi tema tersebut dengan pengamatan sesaat di area stasiun. Rekaman MOT20 berasal dari sumber terpisah. Penerapan pada KRL Jabodetabek masih memerlukan pengujian dengan citra lokal.
 
@@ -40,7 +50,20 @@ Kami mengusulkan tiga tujuan yang dapat diperiksa saat presentasi.
 3. Saat menyiapkan citra, cocokkan pasangan `video` dan `frame` dengan MP4. Nomor frame dimulai dari 1. Gunakan `jumlah_orang` untuk audit dan `label_usulan` sebagai target. Hanya piksel gambar yang masuk ke CNN.
 4. Dua anggota memeriksa sampel secara terpisah, terutama pada batas 48/49 dan 58/59. Catat perbedaan penilaian dan sepakati aturan sebelum pelatihan.
 
-**Status saat ini.** Tabel label awal sudah tersedia. Pemilihan gambar akhir, validasi manual, modifikasi program, dan pelatihan masih berupa rencana.
+## Pembagian data eksperimen
+
+[Program penyiapan](siapkan.py) mengambil frame 1, 6, 11, dan seterusnya dari setiap video. Hasilnya 643 gambar pada laju lima sampel per detik. Gambar yang berdekatan masih mirip sehingga kami memisahkan rekaman dan blok waktu.
+
+| Bagian | Video | Lengang | Sedang | Padat | Total |
+|---|---|---:|---:|---:|---:|
+| Latih | MOT20-02 | 164 | 126 | 157 | 447 |
+| Validasi | MOT20-02 | 18 | 27 | 25 | 70 |
+| Uji | MOT20-01 | 29 | 50 | 7 | 86 |
+| Jeda, dikeluarkan dari eksperimen | MOT20-02 | 2 | 15 | 23 | 40 |
+
+Validasi menggunakan frame 1.126–1.350 dan 1.876–2.000. Ada jeda dua detik di setiap sisi kedua blok. Seluruh sampel MOT20-01 disimpan untuk pengujian akhir.
+
+**Batas kesimpulan.** Ambang dibuat dari distribusi dua rekaman pada tahap eksplorasi. Ini studi awal dengan dua sudut pengambilan gambar. Sebanyak 1.028 dari 1.065 frame padat berasal dari MOT20-02. Pada data uji, satu kesalahan dari tujuh gambar padat mengubah recall kelas itu sekitar 14,3 poin persentase. Karena itu, laporkan pula jumlah gambar yang benar dan salah.
 
 ## Rancangan CNN kelompok
 
@@ -54,7 +77,7 @@ flowchart LR
     F --> G["Softmax<br/>3 kelas"]
 ```
 
-Setiap blok memakai **Conv2D 3 × 3** dengan padding *same*, aktivasi ReLU, lalu **MaxPooling 2 × 2** dengan langkah 2. Ukuran ditulis sebagai tinggi × lebar × kanal.
+Setiap blok memakai **Conv2D 3 × 3** dengan padding *same*, Batch Normalization untuk menstabilkan aktivasi, ReLU, lalu **MaxPooling 2 × 2** dengan langkah 2. Ukuran ditulis sebagai tinggi × lebar × kanal.
 
 | Komponen | Keluaran | Peran dalam studi kasus |
 |---|---|---|
@@ -68,23 +91,33 @@ Setiap blok memakai **Conv2D 3 × 3** dengan padding *same*, aktivasi ReLU, lalu
 
 **Eksperimen pembanding.** Model A langsung menerapkan Global Average Pooling setelah blok 2. Model B menambahkan blok 3 seperti diagram. Latih keduanya dari awal dengan data, optimizer, dan aturan penghentian yang sama.
 
-## Rencana pengujian
+## Modifikasi dari contoh GitHub
 
-- **Kurangi gambar berulang.** Ambil satu dari setiap lima frame, mulai dari frame pertama setiap video. Hitungan awal menghasilkan 643 calon gambar, terdiri dari 213 lengang, 218 sedang, dan 212 padat. Jumlah akhir dapat berkurang setelah pemeriksaan.
-- **Pisahkan berdasarkan waktu.** Tempatkan setiap potongan waktu utuh ke data latih, validasi, atau uji. Sisakan jeda di batas potongan dan periksa keterwakilan kelas. Hindari mengacak frame berdekatan ke bagian berbeda. Terapkan augmentasi hanya pada data latih.
-- **Periksa ambang.** Ambang awal berasal dari peninjauan seluruh data. Jika kelompok ingin menaksir ulang batas kelas untuk eksperimen, gunakan data latih saja lalu tetapkan batas yang sama untuk validasi dan uji. Laporkan perubahan jumlah per kelas.
-- **Bandingkan secara adil.** Pilih model menggunakan macro-F1 validasi agar ketiga kelas berbobot sama. Pada data uji, laporkan akurasi, macro-F1, recall kelas padat, dan matriks kebingungan. Tampilkan contoh salah prediksi di sekitar ambang.
-- **Periksa pengaruh kamera.** Sebanyak 1.028 dari 1.065 frame padat berasal dari MOT20-02. Laporkan hasil per video beserta jumlah sampel. Sebagai uji tambahan, latih pada satu video dan uji pada video lain. Kedua video pendek ini membatasi kesimpulan tentang stasiun lain.
+Kami mengadaptasi alur [notebook klasifikasi gambar milik anggota](https://github.com/robilprogramer/proyek-klasifikasi-gambar/blob/0baed01e78a40127b72922c35048f962d0944b4f/Template_Submission_Akhir.ipynb) ke [implementasi PyTorch](latih.py). Bagian peringkasan fitur, dense dengan ReLU, dropout 30%, dan pemilihan kelas dipertahankan secara konseptual. Implementasinya ditulis ulang.
 
-## Modifikasi contoh GitHub dari dosen
+| Komponen | Notebook awal | Eksperimen stasiun |
+|---|---|---|
+| Kasus | Klasifikasi gambar sampah | Tiga tingkat keramaian stasiun |
+| Masukan | Gambar 224 × 224 | Frame RGB 144 × 256 dengan nomor dan judul ditutup |
+| Ekstraksi ciri | MobileNetV2 pralatih, Keras | CNN dua atau tiga blok, PyTorch, bobot awal acak |
+| Klasifikasi | Global Average Pooling, Dense 256, Dropout 30% | Global Average Pooling, Dense 32, Dropout 30%, tiga keluaran |
+| Evaluasi | Klasifikasi gambar individual | Pemisahan per video dan blok waktu, macro-F1, kesalahan per kelas |
 
-[Tautan dataset di Waskita](https://waskita.amikom.ac.id/mod/resource/view.php?id=16562) dan [tautan program contoh](https://waskita.amikom.ac.id/mod/url/view.php?id=16568) memerlukan login. Isi contoh belum diverifikasi. Saat kelompok membuka materi, catat URL GitHub asli, versi, penulis, dan lisensi. Pertahankan atribusi lalu dokumentasikan perubahan berikut dengan cuplikan sebelum dan sesudah.
+**Rujukan tugas.** [Dataset di Waskita](https://waskita.amikom.ac.id/mod/resource/view.php?id=16562) dan [contoh program dari dosen](https://waskita.amikom.ac.id/mod/url/view.php?id=16568) memerlukan login. Kelompok perlu memastikan apakah adaptasi notebook anggota dan dataset turunan ini diterima. Jika ada contoh wajib, cocokkan sumber dan dokumentasikan perubahan sebelum pengumpulan.
 
-| Bagian yang diperiksa | Usulan perubahan |
-|---|---|
-| Pembacaan dataset | Pasangkan gambar MOT20 dengan label CSV dan pisahkan sampel menurut waktu. |
-| Arsitektur | Terapkan dua variasi jumlah blok serta keluaran Softmax tiga kelas. |
-| Evaluasi | Tambahkan metrik per kelas dan analisis kesalahan berdasarkan video. |
+## Cara menguji
+
+Ikuti [panduan instalasi dan pelatihan](PANDUAN.md). Setelah lingkungan siap, jalankan dari PowerShell di folder ini.
+
+```powershell
+.\.venv\Scripts\python.exe siapkan.py --unduh
+.\.venv\Scripts\python.exe -m unittest -v
+.\.venv\Scripts\python.exe latih.py --cek --device cpu --batch 2
+```
+
+**Verifikasi lokal** · Python 3.12 dan PyTorch 2.16 CPU di Windows. Kedua arsitektur berhasil memproses satu batch berisi dua citra latih. Model dua blok memiliki 6.291 parameter dan model tiga blok 25.875 parameter. [Pengujian otomatis](test_cnn.py) juga memeriksa ekspor hasil dengan gambar simulasi.
+
+Mode `--cek` memeriksa satu pembaruan bobot per arsitektur. Pelatihan penuh dijalankan terpisah. Pilih model dengan macro-F1 validasi tertinggi agar semua kelas berbobot sama. Lalu ukur akurasi, macro-F1, precision, recall, dan F1 tiap kelas pada data uji. Baca baris padat pada matriks kebingungan untuk memeriksa berapa gambar yang diprediksi lengang. **Belum ada skor pelatihan penuh yang dilaporkan.**
 
 ## Keputusan kelompok
 
@@ -105,4 +138,4 @@ Setiap blok memakai **Conv2D 3 × 3** dengan padding *same*, aktivasi ReLU, lalu
 
 Patrick Dendorfer dkk. (2020), [*MOT20: A benchmark for multi object tracking in crowded scenes*](https://arxiv.org/abs/2003.09003). Aturan perhitungan mengacu pada [tabel 2, 4, dan 5](https://arxiv.org/pdf/2003.09003#page=4).
 
-[Data asli MOTChallenge](https://motchallenge.net/data/MOT20/) mencakup sekuens MOT20-01 dan MOT20-02. Berkas `label_usulan.csv` merupakan hasil agregasi anotasi orang per frame dan penambahan tiga kelas oleh kelompok. Tabel turunan ini dibagikan dengan lisensi [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Video dan anotasi mentah tersedia melalui sumber aslinya.
+[Data asli MOTChallenge](https://motchallenge.net/data/MOT20/) mencakup sekuens MOT20-01 dan MOT20-02. Berkas `label_usulan.csv` merupakan hasil agregasi anotasi orang per frame dan penambahan tiga kelas oleh kelompok. Tiga gambar contoh merupakan cuplikan video MOT20-02 yang diekspor ke JPEG. Tabel turunan dan ketiga cuplikan ini dibagikan dengan lisensi [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Video dan anotasi mentah tersedia melalui sumber aslinya.
