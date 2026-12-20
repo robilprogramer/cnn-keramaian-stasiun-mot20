@@ -1,2 +1,7 @@
 *.pdf binary
 *.jpg binary
+*.mp4 binary
+*.zip binary
+*.png binary
+/data/MOT20Labels/** -text
+/data/indeks.csv -text

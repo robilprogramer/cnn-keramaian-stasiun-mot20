@@ -3,7 +3,7 @@
 **Computer Vision · Tugas 3 · 4 anggota**<br>
 Batas pengumpulan Sabtu, 26 Desember 2026 pukul 00.00. Target kelompok Jumat sore.
 
-[Proposal satu halaman (PDF)](Proposal-CNN-Stasiun.pdf) · [Label 3.211 frame](label_usulan.csv) · [Panduan CPU dan GPU](PANDUAN.md)
+[Proposal satu halaman (PDF)](Proposal-CNN-Stasiun.pdf) · [Dataset lengkap proyek](data/README.md) · [Label 3.211 frame](label_usulan.csv) · [Panduan CPU dan GPU](PANDUAN.md)
 
 ## Satu kamera, tiga tingkat keramaian
 
@@ -107,10 +107,11 @@ Kami mengadaptasi alur [notebook klasifikasi gambar milik anggota](https://githu
 
 ## Cara menguji
 
+**Data siap pakai setelah kloning.** [Folder data](data/) memuat dua video asli, arsip anotasi, serta 643 gambar PNG yang sudah terhubung dengan [indeks pembagian](data/indeks.csv). Langkah pengunduhan dan ekstraksi ulang bisa dilewati.
+
 Ikuti [panduan instalasi dan pelatihan](PANDUAN.md). Setelah lingkungan siap, jalankan dari PowerShell di folder ini.
 
 ```powershell
-.\.venv\Scripts\python.exe siapkan.py --unduh
 .\.venv\Scripts\python.exe -m unittest -v
 .\.venv\Scripts\python.exe latih.py --cek --device cpu --batch 2
 ```
@@ -138,4 +139,6 @@ Mode `--cek` memeriksa satu pembaruan bobot per arsitektur. Pelatihan penuh dija
 
 Patrick Dendorfer dkk. (2020), [*MOT20: A benchmark for multi object tracking in crowded scenes*](https://arxiv.org/abs/2003.09003). Aturan perhitungan mengacu pada [tabel 2, 4, dan 5](https://arxiv.org/pdf/2003.09003#page=4).
 
-[Data asli MOTChallenge](https://motchallenge.net/data/MOT20/) mencakup sekuens MOT20-01 dan MOT20-02. Berkas `label_usulan.csv` merupakan hasil agregasi anotasi orang per frame dan penambahan tiga kelas oleh kelompok. Tiga gambar contoh merupakan cuplikan video MOT20-02 yang diekspor ke JPEG. Tabel turunan dan ketiga cuplikan ini dibagikan dengan lisensi [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Video dan anotasi mentah tersedia melalui sumber aslinya.
+[Data asli MOTChallenge](https://motchallenge.net/data/MOT20/) mencakup sekuens MOT20-01 dan MOT20-02. Berkas `label_usulan.csv` merupakan hasil agregasi anotasi orang per frame dan penambahan tiga kelas oleh kelompok. Tiga gambar contoh merupakan cuplikan video MOT20-02 yang diekspor ke JPEG. Tabel turunan dan ketiga cuplikan ini dibagikan dengan lisensi [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Video dan anotasi asli disertakan di [folder data beserta ketentuan lisensinya](data/README.md).
+
+[Pratinjau proposal](docs/pratinjau-proposal.png) dan [skrip pembuatan PDF](docs/buat_proposal.py) juga tersedia. Untuk membuat ulang PDF, jalankan skrip dari direktori utama di Windows dengan ReportLab dan font Segoe UI terpasang.

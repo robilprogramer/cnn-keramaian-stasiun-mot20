@@ -23,15 +23,17 @@ Pasang **satu** varian PyTorch. Lingkungan terpisah membuat pustaka proyek lain 
 .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-## 2. Siapkan data satu kali
+## 2. Dataset sudah tersedia
+
+Setelah kloning, lanjut ke langkah 3. Repositori sudah berisi [dua video dan anotasinya](data/README.md), [643 gambar beserta indeks](data/indeks.csv), serta [label setiap frame](label_usulan.csv). Anda tidak perlu mengunduh video lagi atau mengekstrak ZIP.
+
+**Opsional untuk membuat ulang gambar.** Perintah berikut akan menulis ulang PNG dan indeks dari MP4 yang disertakan. Jalankan hanya jika ingin mengulangi praproses.
 
 ```powershell
-.\.venv\Scripts\python.exe siapkan.py --unduh
+.\.venv\Scripts\python.exe siapkan.py --folder data
 ```
 
-Program mencari `MOT20-01-raw.mp4` dan `MOT20-02-raw.mp4` di folder induk proyek dan di `data/`. Opsi `--unduh` mengambil video yang belum ada dari [MOTChallenge](https://motchallenge.net/data/MOT20/) sekitar 89 MB total. Jika unduhan gagal, salin dua MP4 dari laptop ke folder induk proyek di PC teman lalu jalankan ulang. Program memeriksa SHA-256 agar versi video cocok dengan indeks frame. ZIP anotasi tidak dibutuhkan karena label sudah ada di CSV.
-
-Hasil lokal berupa `data/indeks.csv` dan 643 PNG. Pastikan jumlah sampel latih, validasi, uji, dan jeda berturut-turut 447, 70, 86, dan 40. Saat persiapan diulang, PNG dan indeks tersebut dibuat ulang.
+Program memeriksa SHA-256 video. Jika salah satu MP4 hilang, gunakan `siapkan.py --folder data --unduh` untuk mengambil video yang hilang dari MOTChallenge. Versi FFmpeg yang berbeda dapat menghasilkan sedikit perbedaan nilai piksel. Gunakan PNG bawaan repositori untuk membandingkan eksperimen.
 
 ## 3. Periksa instalasi
 

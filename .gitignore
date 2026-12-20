@@ -1,10 +1,14 @@
 .venv/
 __pycache__/
 *.py[cod]
-/data/
 /hasil/
 /tmp/
 *.mp4
 *.zip
+!/data/MOT20-01-raw.mp4
+!/data/MOT20-02-raw.mp4
+!/data/MOT20Labels.zip
+/data/MOT20-*/s*.png
 *.pt
 .env
+.env.*
