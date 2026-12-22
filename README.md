@@ -5,6 +5,21 @@ Batas pengumpulan Sabtu, 26 Desember 2026 pukul 00.00. Target kelompok Jumat sor
 
 [Proposal satu halaman (PDF)](Proposal-CNN-Stasiun.pdf) · [Dataset lengkap proyek](data/README.md) · [Label 3.211 frame](label_usulan.csv) · [Panduan CPU dan GPU](PANDUAN.md)
 
+## Presentasi kelompok
+
+[PowerPoint dengan catatan pembicara](docs/presentasi/Presentasi-CNN-MOT20.pptx) · [Naskah PDF](docs/presentasi/Naskah-CNN-MOT20.pdf) · [Naskah Word](docs/presentasi/Naskah-CNN-MOT20.docx)
+
+Setiap pembicara mendapat tiga slide dan satu halaman naskah. Buka *Presenter View* di PowerPoint untuk melihat narasi dan petunjuk saat menjelaskan diagram.
+
+| Slide | Pembicara | Materi |
+| --- | --- | --- |
+| 1–3 | Riza Noor Ferdiyan | Hubungan dengan proyek KRL, MOT20 dan contoh tiga kelas |
+| 4–6 | Robil | Penyiapan gambar, pembagian data dan perbedaan kedua CNN |
+| 7–9 | Figo Briadi Dinis Machado | Konvolusi, pooling, dense dan langkah pelatihan dengan Adam |
+| 10–12 | Hendrik J Mendrofa | Pemilihan model, uji teknis CPU dan rencana evaluasi |
+
+Enam uji otomatis lulus dan kedua CNN berhasil memproses satu batch berisi dua gambar di CPU. **Hasil pelatihan GPU menyusul.** Setelah pelatihan, gunakan `hasil/evaluasi.json` untuk membandingkan macro-F1 validasi dan melaporkan skor uji model terpilih. Telusuri kesalahan lewat `hasil/prediksi_uji.csv` sebelum memperbarui slide 11–12 beserta narasinya.
+
 ## Satu kamera, tiga tingkat keramaian
 
 | Lengang · 33 orang | Sedang · 54 orang | Padat · 101 orang |
